@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isco-7234
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.bicyclerepairworkshopcoordination.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isco-7234")
+  (:iri-base "https://itonami.cloud/ns/bicycle-repair-workshop-coordination#")
+
+  (class :bicycle-repair-workshop-coordination/RepairWorkshop
+    (:extends [:kotoba/Resource])
+    (:implements [:bicycle-repair-workshop-coordination/DomainGovernedArtifact])
+    (:primary-key :bicycle-repair-workshop-coordination/entityId)
+    (:required [:bicycle-repair-workshop-coordination/entityId :bicycle-repair-workshop-coordination/workshopName :bicycle-repair-workshop-coordination/locationCode :bicycle-repair-workshop-coordination/capacityBikesPerDay :bicycle-repair-workshop-coordination/isActive :bicycle-repair-workshop-coordination/lastInspection])
+    (:invariant "Every state transition must pass through the governor gate before reaching :commit; no direct path from :intake to :commit exists.")
+    (:meaning "governor-gated state-graph actor orchestrating the :intake -> :advise -> :govern -> :decide -> :commit pipeline with :request-approval and :"))
+
+  (class :bicycle-repair-workshop-coordination/RepairCrewMember
+    (:extends [:kotoba/Resource])
+    (:implements [:bicycle-repair-workshop-coordination/DomainGovernedArtifact])
+    (:primary-key :bicycle-repair-workshop-coordination/entityId)
+    (:required [:bicycle-repair-workshop-coordination/entityId :bicycle-repair-workshop-coordination/crewName :bicycle-repair-workshop-coordination/skillLevel :bicycle-repair-workshop-coordination/certificationExpiry :bicycle-repair-workshop-coordination/activeDuties :bicycle-repair-workshop-coordination/hourlyRate])
+    (:invariant "Advisor output must include a confidenceScore in [0.0, 1.0] and must not unilaterally override governor decisions.")
+    (:meaning "advisory node in the actor pipeline that produces recommendations during the :advise phase based on workshop capacity, crew availability, an"))
+
+  (class :bicycle-repair-workshop-coordination/RepairTask
+    (:extends [:kotoba/Resource])
+    (:implements [:bicycle-repair-workshop-coordination/DomainGovernedArtifact])
+    (:primary-key :bicycle-repair-workshop-coordination/entityId)
+    (:required [:bicycle-repair-workshop-coordination/entityId :bicycle-repair-workshop-coordination/taskDescription :bicycle-repair-workshop-coordination/estimatedDurationMinutes :bicycle-repair-workshop-coordination/priorityLevel :bicycle-repair-workshop-coordination/status :bicycle-repair-workshop-coordination/scheduledStart])
+    (:invariant "Hard holds (:hard?) cannot be overridden by any downstream action; only human-in-the-loop approval can release a hard hold.")
+    (:meaning "independent governance node that evaluates actor decisions against safety, compliance, and operational constraints, issuing commit, request-"))
+
+  (class :bicycle-repair-workshop-coordination/SupplyOrder
+    (:extends [:kotoba/Resource])
+    (:implements [:bicycle-repair-workshop-coordination/DomainGovernedArtifact])
+    (:primary-key :bicycle-repair-workshop-coordination/entityId)
+    (:required [:bicycle-repair-workshop-coordination/entityId :bicycle-repair-workshop-coordination/orderReference :bicycle-repair-workshop-coordination/itemDescription :bicycle-repair-workshop-coordination/quantity :bicycle-repair-workshop-coordination/unitCost :bicycle-repair-workshop-coordination/expectedDelivery])
+    (:invariant "Every supply order linked to a repair task must have a recorded expectedDelivery timestamp before the task can transition to :in-progress.")
+    (:meaning "audit-ledger tracking of all supply orders, their delivery status, and their dependency on repair tasks"))
+
+  (class :bicycle-repair-workshop-coordination/GovernorDecisionRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:bicycle-repair-workshop-coordination/DomainGovernedArtifact])
+    (:primary-key :bicycle-repair-workshop-coordination/entityId)
+    (:required [:bicycle-repair-workshop-coordination/entityId :bicycle-repair-workshop-coordination/decisionOutcome :bicycle-repair-workshop-coordination/governorRationale :bicycle-repair-workshop-coordination/isHardHold :bicycle-repair-workshop-coordination/decisionTimestamp :bicycle-repair-workshop-coordination/approvalRequired])
+    (:invariant "The sum of estimatedDurationMinutes for all active tasks on a given day must not exceed the workshop's operational hours; excess tasks must")
+    (:meaning "computational model that enforces workshop capacityBikesPerDay limits across scheduled repair tasks"))
+
+  (class :bicycle-repair-workshop-coordination/CoordinationAdvisor
+    (:extends [:kotoba/Resource])
+    (:implements [:bicycle-repair-workshop-coordination/DomainGovernedArtifact])
+    (:primary-key :bicycle-repair-workshop-coordination/entityId)
+    (:required [:bicycle-repair-workshop-coordination/entityId :bicycle-repair-workshop-coordination/advisorVersion :bicycle-repair-workshop-coordination/recommendationSummary :bicycle-repair-workshop-coordination/confidenceScore :bicycle-repair-workshop-coordination/lastRun :bicycle-repair-workshop-coordination/isEscalationTriggered])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "The Bicycle Repair Coordination Advisor entity that produces recommendations during the :advise phase of the actor pipeline."))
+
+  (relation :bicycle-repair-workshop-coordination/workshopCrewAssignment
+    (:from :bicycle-repair-workshop-coordination/RepairWorkshop)
+    (:to :bicycle-repair-workshop-coordination/RepairCrewMember)
+    (:foreign-key :bicycle-repair-workshop-coordination/entityId))
+
+  (relation :bicycle-repair-workshop-coordination/workshopTaskSchedule
+    (:from :bicycle-repair-workshop-coordination/RepairWorkshop)
+    (:to :bicycle-repair-workshop-coordination/RepairTask)
+    (:foreign-key :bicycle-repair-workshop-coordination/entityId))
+
+  (relation :bicycle-repair-workshop-coordination/taskSupplyDependency
+    (:from :bicycle-repair-workshop-coordination/RepairTask)
+    (:to :bicycle-repair-workshop-coordination/SupplyOrder)
+    (:foreign-key :bicycle-repair-workshop-coordination/entityId))
+
+  (relation :bicycle-repair-workshop-coordination/governorDecisionAudit
+    (:from :bicycle-repair-workshop-coordination/GovernorDecisionRecord)
+    (:to :bicycle-repair-workshop-coordination/RepairTask)
+    (:foreign-key :bicycle-repair-workshop-coordination/entityId))
+
+  (relation :bicycle-repair-workshop-coordination/advisorRecommendationLink
+    (:from :bicycle-repair-workshop-coordination/CoordinationAdvisor)
+    (:to :bicycle-repair-workshop-coordination/GovernorDecisionRecord)
+    (:foreign-key :bicycle-repair-workshop-coordination/entityId))
+
+  (action :bicycle-repair-workshop-coordination/schedule-repair-task
+    (:target :bicycle-repair-workshop-coordination/RepairTask)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates or updates a repair task within a workshop schedule, setting priority, duration, and start time."))
+
+  (action :bicycle-repair-workshop-coordination/assign-crew-to-task
+    (:target :bicycle-repair-workshop-coordination/RepairTask)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Links a repair crew member to a specific repair task for execution."))
+
+  (action :bicycle-repair-workshop-coordination/submit-supply-order
+    (:target :bicycle-repair-workshop-coordination/SupplyOrder)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new supply order for bicycle repair parts or consumables needed by workshop operations."))
+
+  (action :bicycle-repair-workshop-coordination/record-governor-decision
+    (:target :bicycle-repair-workshop-coordination/GovernorDecisionRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Appends an immutable audit-ledger entry capturing the governor's decision outcome for a scheduling cycle."))
+
+  (action :bicycle-repair-workshop-coordination/escalate-for-approval
+    (:target :bicycle-repair-workshop-coordination/GovernorDecisionRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Flags a governor decision record as requiring human-in-the-loop approval before commit."))
+
+  (action :bicycle-repair-workshop-coordination/update-crew-certification
+    (:target :bicycle-repair-workshop-coordination/RepairCrewMember)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Updates the certification expiry date and skill level for a repair crew member."))
+
+)
