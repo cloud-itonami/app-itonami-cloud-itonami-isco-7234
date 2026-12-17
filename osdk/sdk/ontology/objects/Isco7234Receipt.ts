@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { RepairCrewMember } from './RepairCrewMember.js';
-import type { RepairTask } from './RepairTask.js';
+import type { Isco7234SchemeEntry } from './Isco7234SchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -16,33 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace RepairWorkshop {
+export namespace Isco7234Receipt {
   export type PropertyKeys =
-    | 'capacityBikesPerDay'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isActive'
-    | 'lastInspection'
-    | 'locationCode'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
     | 'validationDigest'
-    | 'workshopName';
+    | 'verifiedAt';
 
   export interface Links {
-    readonly crewMembers: RepairCrewMember.ObjectSet;
-    readonly scheduledTasks: RepairTask.ObjectSet;
+    readonly schemeEntry: $SingleLinkAccessor<Isco7234SchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CapacityBikesPerDay'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly capacityBikesPerDay: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -58,12 +58,6 @@ export namespace RepairWorkshop {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -76,21 +70,39 @@ export namespace RepairWorkshop {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastInspection'
+     *   display name: 'ReceiptId'
      */
-    readonly lastInspection: $PropType['timestamp'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'LocationCode'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly locationCode: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RootCid'
+     */
+    readonly rootCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -106,41 +118,41 @@ export namespace RepairWorkshop {
     /**
      *   property status: active
      *
-     *   display name: 'WorkshopName'
+     *   display name: 'VerifiedAt'
      */
-    readonly workshopName: $PropType['string'] | undefined;
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<RepairWorkshop, RepairWorkshop.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isco7234Receipt, Isco7234Receipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof RepairWorkshop.Props = keyof RepairWorkshop.Props,
-  > = $Osdk.Instance<RepairWorkshop, OPTIONS, K>;
+    K extends keyof Isco7234Receipt.Props = keyof Isco7234Receipt.Props,
+  > = $Osdk.Instance<Isco7234Receipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof RepairWorkshop.Props = keyof RepairWorkshop.Props,
+    K extends keyof Isco7234Receipt.Props = keyof Isco7234Receipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface RepairWorkshop extends $ObjectTypeDefinition {
+export interface Isco7234Receipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'RepairWorkshop';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Isco7234Receipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: RepairWorkshop.ObjectSet;
-    props: RepairWorkshop.Props;
-    linksType: RepairWorkshop.Links;
-    strictProps: RepairWorkshop.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'RepairWorkshop';
-    description: 'A physical bicycle-repair workshop facility that hosts scheduling, crew operations, and supply coordination.';
-    displayName: 'Repair Workshop';
+    objectSet: Isco7234Receipt.ObjectSet;
+    props: Isco7234Receipt.Props;
+    linksType: Isco7234Receipt.Links;
+    strictProps: Isco7234Receipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Isco7234Receipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISCO-7234.';
+    displayName: 'ISCO-7234 Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -148,25 +160,24 @@ export interface RepairWorkshop extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      crewMembers: $ObjectMetadata.Link<RepairCrewMember, true>;
-      scheduledTasks: $ObjectMetadata.Link<RepairTask, true>;
+      schemeEntry: $ObjectMetadata.Link<Isco7234SchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'CapacityBikesPerDay'
+       *   display name: 'CanonicalTargetId'
        */
-      capacityBikesPerDay: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -182,12 +193,6 @@ export interface RepairWorkshop extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -200,21 +205,39 @@ export interface RepairWorkshop extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'OntologyVerificationState'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastInspection'
+       *   display name: 'ReceiptId'
        */
-      lastInspection: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LocationCode'
+       *   display name: 'RepositoryAnchorId'
        */
-      locationCode: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RootCid'
+       */
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -230,25 +253,25 @@ export interface RepairWorkshop extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'WorkshopName'
+       *   display name: 'VerifiedAt'
        */
-      workshopName: $PropertyDef<'string', 'nullable', 'single'>;
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.RepairWorkshop';
+    rid: 'ri.Isco7234Receipt';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const RepairWorkshop = {
+export const Isco7234Receipt = {
   type: 'object',
-  apiName: 'RepairWorkshop',
+  apiName: 'Isco7234Receipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.RepairWorkshop',
+    rid: 'ri.Isco7234Receipt',
   },
-} satisfies RepairWorkshop & { internalDoNotUseMetadata: { rid: string } } as RepairWorkshop;
+} satisfies Isco7234Receipt & { internalDoNotUseMetadata: { rid: string } } as Isco7234Receipt;
